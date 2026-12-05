@@ -87,8 +87,12 @@ export default function AdminDashboard() {
       const res = await fetch(`/api/admin/users?username=${encodeURIComponent(u)}`, {
         method: "DELETE",
       });
-      if (res.ok) setUsers((await res.json()).users ?? []);
-      else setMsg({ text: "Remove failed", err: true });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setUsers(data.users ?? []);
+        if (typeof data.deletedSubmissions === "number" && data.deletedSubmissions > 0)
+          setMsg({ text: `Removed ${u} and ${data.deletedSubmissions} submission record(s).`, err: false });
+      } else setMsg({ text: "Remove failed", err: true });
     } finally {
       setBusy(false);
     }
