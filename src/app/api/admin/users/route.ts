@@ -4,6 +4,7 @@ import { ADMIN_COOKIE, verifySession } from "@/lib/admin";
 import { getTrackedUsernames } from "@/lib/users";
 import { connectDB } from "@/lib/db";
 import { TrackedUser } from "@/models/TrackedUser";
+import { Submission } from "@/models/Submission";
 
 async function authed(cookieVal: string | undefined) {
   return !!(await verifySession(cookieVal));
@@ -38,5 +39,12 @@ export async function DELETE(req: Request) {
   if (!u) return NextResponse.json({ ok: false, error: "username required" }, { status: 400 });
   await connectDB();
   await TrackedUser.deleteOne({ username: u });
-  return NextResponse.json({ ok: true, users: await getTrackedUsernames() });
+  // Cascade: removing a tracked user must also drop their leaderboard data,
+  // otherwise orphaned Submission docs keep them on the board and charts.
+  const subs = await Submission.deleteMany({ username: u });
+  return NextResponse.json({
+    ok: true,
+    users: await getTrackedUsernames(),
+    deletedSubmissions: subs.deletedCount ?? 0,
+  });
 }
