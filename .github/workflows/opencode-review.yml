@@ -46,7 +46,7 @@ jobs:
           opencode --version
 
       - name: Run OpenCode review
-        run: opencode --auto run -m opencode-go/hy4-flash "$PROMPT"
+        run: opencode run --auto -m opencode-go/hy4-flash "$PROMPT"
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
